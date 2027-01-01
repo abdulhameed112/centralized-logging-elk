@@ -1,0 +1,22 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  config:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compose file
+        run: docker compose config --quiet
+
+      - name: Fluent Bit config
+        run: |
+          docker run --rm \
+            -v "$PWD/fluent-bit/fluent-bit.conf:/fluent-bit/etc/fluent-bit.conf:ro" \
+            fluent/fluent-bit:3.1 --dry-run
